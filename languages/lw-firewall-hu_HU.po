@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LW Firewall 1.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lw-firewall\n"
-"POT-Creation-Date: 2026-11-01T09:23:59+00:00\n"
+"POT-Creation-Date: 2026-12-03T13:30:34+00:00\n"
 "PO-Revision-Date: 2026-10-27 12:00+0000\n"
 "Last-Translator: LW Plugins <hello@lwplugins.com>\n"
 "Language-Team: Hungarian <hu@lwplugins.com>\n"
@@ -2368,7 +2368,7 @@ msgstr ""
 msgid "All country lists are up to date."
 msgstr "Minden országlista naprakész."
 
-#: build/index.js:9
+#: build/index.js:9 build/index.js:18
 msgid "Country"
 msgstr "Ország"
 
@@ -2714,8 +2714,8 @@ msgid "URL"
 msgstr "URL"
 
 #: build/index.js:18
-msgid "Search IP, URL or User-Agent"
-msgstr "Keresés IP, URL vagy User-Agent alapján"
+msgid "Search IP, URL, User-Agent or country code"
+msgstr "Keresés IP, URL, User-Agent vagy országkód alapján"
 
 #: build/index.js:18
 msgid "No log entries yet."
@@ -3702,8 +3702,19 @@ msgid "Rate-limit REST API requests"
 msgstr "REST API kérések rate limitingje"
 
 #: build/index.js:22
-msgid "Rate-limits /wp-json/ requests per IP."
-msgstr "IP-nként rate limitingeli a /wp-json/ kéréseket."
+msgid ""
+"Rate-limits /wp-json/ requests per IP. If a sync app or another server calls "
+"your REST API (WooCommerce REST API keys, application passwords) and gets "
+"blocked, add its IP address to the IP Whitelist on the IP Rules tab: "
+"whitelisted IPs skip every firewall check, this limit included. Requests "
+"from the server itself are never limited."
+msgstr ""
+"A /wp-json/ kérések korlátozása IP-nként. Ha egy szinkronizáló alkalmazás "
+"vagy egy másik szerver hívja a REST API-t (WooCommerce REST API-kulcsok, "
+"alkalmazásjelszavak), és letiltja a tűzfal, vedd fel az IP-címét az IP "
+"szabályok fül IP whitelist listájára: a whitelistes IP-k minden ellenőrzést "
+"kihagynak, ezt a korlátot is. A szerver saját kérései soha nincsenek "
+"korlátozva."
 
 #: build/index.js:22
 msgid "Block 404 flood"
@@ -4562,6 +4573,12 @@ msgstr "Minden megjegyzett eszköz elfelejtése"
 #: build/profile.js:7
 msgid "Every remembered device asks for the second step again."
 msgstr "Minden megjegyzett eszköz újra kéri a második lépést."
+
+#~ msgid "Search IP, URL or User-Agent"
+#~ msgstr "Keresés IP, URL vagy User-Agent alapján"
+
+#~ msgid "Rate-limits /wp-json/ requests per IP."
+#~ msgstr "IP-nként rate limitingeli a /wp-json/ kéréseket."
 
 #~ msgid "The password or code is not correct."
 #~ msgstr "A jelszó vagy a kód nem helyes."

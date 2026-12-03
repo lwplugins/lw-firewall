@@ -82,4 +82,35 @@ final class LogQueryTest extends MonkeyTestCase {
 	public function test_skips_malformed_entries(): void {
 		$this->assertSame( 0, LogQuery::run( array( 'junk', null ), 1, 20, '', '' )['total'] );
 	}
+
+	/**
+	 * #12: a geo block shows the visitor's country.
+	 */
+	public function test_a_geo_block_carries_the_country_code_and_name(): void {
+		$row = LogQuery::run( array( array( 'ip' => '5.6.7.8', 'reason' => 'geo_blocked', 'country' => 'RU' ) ), 1, 20, '', '' )['items'][0];
+
+		$this->assertSame( array( 'RU', 'Russia' ), array( $row['country'], $row['country_name'] ) );
+	}
+
+	/**
+	 * Rows written before 1.9.3 (and every other reason) have no country.
+	 */
+	public function test_an_entry_without_a_country_still_renders(): void {
+		$row = LogQuery::run( self::entries(), 1, 20, '', '' )['items'][0];
+
+		$this->assertSame( array( '', '' ), array( $row['country'], $row['country_name'] ) );
+	}
+
+	public function test_an_invalid_stored_country_is_dropped(): void {
+		$row = LogQuery::run( array( array( 'ip' => '5.6.7.8', 'reason' => 'geo_blocked', 'country' => '<b>' ) ), 1, 20, '', '' )['items'][0];
+
+		$this->assertSame( '', $row['country'] );
+	}
+
+	public function test_searches_the_country_code(): void {
+		$entries   = self::entries();
+		$entries[] = array( 'ip' => '5.6.7.8', 'reason' => 'geo_blocked', 'country' => 'RU' );
+
+		$this->assertSame( array( '5.6.7.8' ), array_column( LogQuery::run( $entries, 1, 20, '', 'ru' )['items'], 'ip' ) );
+	}
 }

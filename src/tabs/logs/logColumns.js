@@ -31,7 +31,22 @@ export function logColumns() {
 		{
 			id: 'ip',
 			label: __( 'IP', 'lw-firewall' ),
-			render: ( r ) => <code className="lw-admin-code">{ r.ip }</code>,
+			render: ( r ) =>
+				r.country ? (
+					<span className="lw-admin-stack">
+						<code className="lw-admin-code">{ r.ip }</code>
+						<span
+							className="lw-admin-hint"
+							title={ __( 'Country', 'lw-firewall' ) }
+						>
+							{ r.countryName && r.countryName !== r.country
+								? `${ r.countryName } (${ r.country })`
+								: r.country }
+						</span>
+					</span>
+				) : (
+					<code className="lw-admin-code">{ r.ip }</code>
+				),
 		},
 		{
 			id: 'reason',

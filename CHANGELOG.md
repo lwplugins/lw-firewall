@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.3] - 2026-12-03
+
+### Added
+- The log shows the visitor's country for geo-blocked requests (country name and ISO code under the IP); the log search also matches the country code. Older entries show as before. (#12)
+
+### Changed
+- The REST API rate limit help text explains how to exempt a sync app (WooCommerce REST API keys, application passwords): add its IP to the IP Whitelist, which skips every check, this limit included. Requests from the server itself are never limited. (#12)
+
 ## [1.9.2] - 2026-11-05
 
 ### Fixed

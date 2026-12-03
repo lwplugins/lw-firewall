@@ -16,7 +16,7 @@
  * wp-config.php to neutralize the worker completely.
  *
  * @package LightweightPlugins\Firewall
- * @version 1.9.2
+ * @version 1.9.3
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LW_FIREWALL_WORKER_VERSION', '1.9.2' );
+define( 'LW_FIREWALL_WORKER_VERSION', '1.9.3' );
 
 // The plugin's directory under WP_PLUGIN_DIR. Activator::install_worker()
 // writes the real name into the installed copy (see WorkerTemplate), so a
@@ -147,6 +147,12 @@ if ( PHP_VERSION_ID < 80200 ) {
 					}
 
 					// --- IP Whitelist: skip all checks ---
+					// This is also the way to exempt a sync app (WooCommerce REST
+					// keys, application passwords) from the REST API rate limit
+					// (#12). Never exempt a request because it carries an
+					// Authorization header, a consumer_key or anything alike: the
+					// worker runs before WordPress authenticates, so any client
+					// could add a bogus one and skip the limit.
 					$whitelist = (array) ( $options['ip_whitelist'] ?? [] );
 
 					if ( ! empty( $whitelist ) && \LightweightPlugins\Firewall\Rules\IpMatcher::matches( $ip, $whitelist ) ) {
@@ -165,10 +171,10 @@ if ( PHP_VERSION_ID < 80200 ) {
 					if ( ! empty( $options['geo_enabled'] ) ) {
 						$blocked_countries = (array) ( $options['blocked_countries'] ?? [] );
 
-						if ( ! empty( $blocked_countries )
-						&& \LightweightPlugins\Firewall\Geo\GeoDetector::is_blocked( $ip, $blocked_countries )
-						) {
-							lw_firewall_log( $options, $ip, 'geo_blocked' );
+						$country = \LightweightPlugins\Firewall\Geo\GeoDetector::blocked_country( $ip, $blocked_countries );
+
+						if ( '' !== $country ) {
+							lw_firewall_log( $options, $ip, 'geo_blocked', $country );
 							lw_firewall_block_403();
 						}
 					}

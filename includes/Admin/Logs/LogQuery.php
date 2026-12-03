@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace LightweightPlugins\Firewall\Admin\Logs;
 
+use LightweightPlugins\Firewall\Data\Countries;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,7 +33,7 @@ final class LogQuery {
 	 * @param int               $page     1-based page.
 	 * @param int               $per_page Page size.
 	 * @param string            $reason   Base reason code to keep ('' for all).
-	 * @param string            $search   Case-insensitive substring of IP, user agent or URL.
+	 * @param string            $search   Case-insensitive substring of IP, user agent, URL or country code.
 	 * @return array{items: array<int, array<string, string>>, total: int, page: int, per_page: int, pages: int, reasons: array<string, string>}
 	 */
 	public static function run( array $entries, int $page, int $per_page, string $reason, string $search ): array {
@@ -65,6 +67,11 @@ final class LogQuery {
 
 		$reason = (string) ( $entry['reason'] ?? '' );
 
+		// Geo blocks store the visitor's country (1.9.3, #12); older rows and
+		// every other reason have none. Only an assigned code is passed on.
+		$country = strtoupper( (string) ( $entry['country'] ?? '' ) );
+		$country = Countries::exists( $country ) ? $country : '';
+
 		return [
 			'time'         => (string) ( $entry['time'] ?? '' ),
 			'ip'           => (string) ( $entry['ip'] ?? '' ),
@@ -73,6 +80,8 @@ final class LogQuery {
 			'reason_label' => LogReasons::label( $reason ),
 			'ua'           => (string) ( $entry['ua'] ?? '' ),
 			'url'          => (string) ( $entry['url'] ?? '' ),
+			'country'      => $country,
+			'country_name' => '' === $country ? '' : Countries::all()[ $country ],
 		];
 	}
 
@@ -111,7 +120,7 @@ final class LogQuery {
 			return true;
 		}
 
-		$haystack = strtolower( $row['ip'] . "\n" . $row['ua'] . "\n" . $row['url'] );
+		$haystack = strtolower( $row['ip'] . "\n" . $row['ua'] . "\n" . $row['url'] . "\n" . $row['country'] );
 
 		return str_contains( $haystack, strtolower( $search ) );
 	}

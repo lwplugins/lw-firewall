@@ -33,19 +33,30 @@ final class GeoDetector {
 	 * @return bool
 	 */
 	public static function is_blocked( string $ip, array $blocked_countries ): bool {
+		return '' !== self::blocked_country( $ip, $blocked_countries );
+	}
+
+	/**
+	 * The blocked country an IP belongs to, for the block decision and the log.
+	 *
+	 * @param string   $ip                Client IP address.
+	 * @param string[] $blocked_countries Uppercase country codes (e.g. ['IN', 'CN']).
+	 * @return string Uppercase country code, or '' when the IP is not blocked.
+	 */
+	public static function blocked_country( string $ip, array $blocked_countries ): string {
 		if ( empty( $blocked_countries ) ) {
-			return false;
+			return '';
 		}
 
 		// 1. Cloudflare header — instant, zero-cost.
 		$cf_country = self::get_cf_country();
 
 		if ( '' !== $cf_country ) {
-			return in_array( $cf_country, $blocked_countries, true );
+			return in_array( $cf_country, $blocked_countries, true ) ? $cf_country : '';
 		}
 
 		// 2. Local CIDR cache fallback.
-		return self::matches_cidr_cache( $ip, $blocked_countries );
+		return self::match_cidr_cache( $ip, $blocked_countries );
 	}
 
 	/**
@@ -121,9 +132,9 @@ final class GeoDetector {
 	 *
 	 * @param string   $ip                Client IP.
 	 * @param string[] $blocked_countries Country codes.
-	 * @return bool
+	 * @return string The matching country code (uppercase), or ''.
 	 */
-	private static function matches_cidr_cache( string $ip, array $blocked_countries ): bool {
+	private static function match_cidr_cache( string $ip, array $blocked_countries ): string {
 		$cache_dir = CidrUpdater::get_cache_dir();
 		$is_v6     = str_contains( $ip, ':' );
 
@@ -149,7 +160,7 @@ final class GeoDetector {
 			// list, so an upgrade keeps working until the weekly refresh runs.
 			if ( ( $data['format'] ?? '' ) !== RangeIndex::FORMAT ) {
 				if ( IpMatcher::matches( $ip, $data ) ) {
-					return true;
+					return strtoupper( (string) $cc );
 				}
 
 				continue;
@@ -162,14 +173,14 @@ final class GeoDetector {
 				? RangeIndex6::contains( $ip, self::load_packed( $base . '.v6.bin' ) )
 				: RangeIndex::packed_contains( $ip, self::load_packed( $base . '.bin' ) )
 			) {
-				return true;
+				return strtoupper( (string) $cc );
 			}
 
 			if ( ! empty( $data['v6'] ) && IpMatcher::matches( $ip, (array) $data['v6'] ) ) {
-				return true;
+				return strtoupper( (string) $cc );
 			}
 		}
 
-		return false;
+		return '';
 	}
 }

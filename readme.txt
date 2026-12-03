@@ -4,7 +4,7 @@ Tags: firewall, rate-limit, bot-blocker, security, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.9.2
+Stable tag: 1.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ WooCommerce filter protection sets a visitor cookie. With LW Cookie 1.9.7+ the v
 * Geo Blocking — block visitors by country (Cloudflare or CIDR fallback), enabled by default for CN, RU, IN, VN, ID, BD
 * Apache-level geo blocking via .htaccess — blocks before PHP loads
 * Bot blocking by User-Agent (20+ bad bots blocked by default)
-* IP whitelist and blacklist with CIDR range support
+* IP whitelist and blacklist with CIDR range support (the whitelist also exempts an IP, such as a sync app, from the REST API rate limit)
 * Auto-ban — escalating protection for repeat offenders
 * Security HTTP headers (X-Content-Type-Options, X-Frame-Options, etc.)
 * Cloudflare-aware IP detection (CF-Connecting-IP)
@@ -54,7 +54,7 @@ WooCommerce filter protection sets a visitor cookie. With LW Cookie 1.9.7+ the v
 * New administrator alert — email notification when any account gains admin rights or an existing admin is modified, including changes written straight into the database
 * Two-factor login — authenticator app, recovery codes and passkeys (also as a passwordless sign-in), required per role with a grace period, optional
 * Tabbed admin settings page under LW Plugins menu (12 tabs)
-* Optional request logging with viewer
+* Optional request logging with viewer (geo blocks show the visitor's country)
 * Full WP-CLI support
 * wp-config.php constant overrides
 
@@ -106,6 +106,10 @@ For an account with a second factor, and for an account in a required role once 
 Yes. The settings are network-wide, because a sign-in is valid on every site of the network: a network administrator sets them in the main site's Two-Factor tab, and the other sites show them read-only. Network-activate the plugin so that every site asks for the second factor. The warning appears on the main site only: if the plugin is active just on other sites, the two-factor settings cannot be reached, so network-activate it.
 
 == Changelog ==
+
+= 1.9.3 =
+* New: The log shows the visitor's country for geo-blocked requests (country name and ISO code under the IP); the log search also matches the country code. Older entries show as before. (#12)
+* Update: The REST API rate limit help text explains how to exempt a sync app (WooCommerce REST API keys, application passwords): add its IP to the IP Whitelist, which skips every check, this limit included. Requests from the server itself are never limited. (#12)
 
 = 1.9.2 =
 * Fix: Admin quick search: moving the mouse over a result no longer breaks the dialog (a console error, and Enter or the arrow keys stopped working); the result under the pointer becomes the selected one.

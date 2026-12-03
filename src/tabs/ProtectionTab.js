@@ -118,7 +118,7 @@ export default function ProtectionTab( { store } ) {
 					'protect_rest_api',
 					__( 'Rate-limit REST API requests', 'lw-firewall' ),
 					__(
-						'Rate-limits /wp-json/ requests per IP.',
+						'Rate-limits /wp-json/ requests per IP. If a sync app or another server calls your REST API (WooCommerce REST API keys, application passwords) and gets blocked, add its IP address to the IP Whitelist on the IP Rules tab: whitelisted IPs skip every firewall check, this limit included. Requests from the server itself are never limited.',
 						'lw-firewall'
 					)
 				) }

@@ -187,6 +187,8 @@ export const toBanResult = ( data ) => ( {
  * @return {Object} { items, total, totalPages, reasons, enabled }.
  */
 export function toLogs( data ) {
+	const nameOf = regionNamer();
+
 	return {
 		items: list( data?.items ).map( ( e, index ) => ( {
 			id: `${ data?.page || 1 }-${ index }-${ e.time }-${ e.ip }`,
@@ -196,6 +198,11 @@ export function toLogs( data ) {
 			reasonLabel: e.reason_label || e.reason_code || '',
 			ua: e.ua || '',
 			url: e.url || '',
+			// Geo blocks only (1.9.3); older rows have no country.
+			country: e.country || '',
+			countryName: e.country
+				? nameOf( e.country, e.country_name || e.country )
+				: '',
 		} ) ),
 		total: num( data?.total ),
 		totalPages: Math.max( 1, num( data?.pages ) ),

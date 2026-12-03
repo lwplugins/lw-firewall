@@ -160,7 +160,10 @@ export default function LogTable() {
 				}
 				labels={ {
 					...tableLabels(),
-					search: __( 'Search IP, URL or User-Agent', 'lw-firewall' ),
+					search: __(
+						'Search IP, URL, User-Agent or country code',
+						'lw-firewall'
+					),
 					emptyAll: __( 'No log entries yet.', 'lw-firewall' ),
 				} }
 				getRowId={ ( r ) => r.id }

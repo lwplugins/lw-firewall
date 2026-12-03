@@ -57,7 +57,8 @@ WooCommerce filter protection sets a visitor cookie (`lwfw_v`, plus `lwfw_c` dur
 
 - Manual IP allow/block lists
 - Supports individual IPs and CIDR ranges (e.g. `192.168.1.0/24`)
-- Whitelisted IPs bypass all firewall checks
+- Whitelisted IPs bypass all firewall checks, including the REST API rate limit — add the IP of a sync app or another server that calls your REST API (WooCommerce REST API keys, application passwords) here. Requests are never exempted by an `Authorization` header or a `consumer_key`: the worker runs before WordPress authenticates, so any client could send a bogus one
+- Requests from the server itself (`127.0.0.1`, `::1`, `SERVER_ADDR`) are never checked
 - Blacklisted IPs are always blocked with 403
 
 ### Geo Blocking
@@ -222,7 +223,7 @@ This is opt-in on purpose: a forwarded header is written by the client until the
 
 ### Request Logging
 
-- Optional logging of all blocked requests (time, IP, reason, User-Agent, URL)
+- Optional logging of all blocked requests (time, IP, reason, User-Agent, URL; for geo blocks also the visitor's country)
 - Admin log viewer with table display
 - One-click log clearing
 

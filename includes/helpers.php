@@ -322,24 +322,29 @@ function lw_firewall_woocommerce_active(): bool {
  * @param array<string, mixed> $options Plugin options.
  * @param string               $ip      Client IP.
  * @param string               $reason  Block reason.
+ * @param string               $country Visitor's country code, for geo blocks ('' when unknown).
  */
-function lw_firewall_log( array $options, string $ip, string $reason ): void {
+function lw_firewall_log( array $options, string $ip, string $reason, string $country = '' ): void {
 	if ( empty( $options['log_enabled'] ) ) {
 		return;
 	}
 
-	\LightweightPlugins\Firewall\Logger::log(
-		[
-			'ip'     => $ip,
-			'reason' => $reason,
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			// Sanitized like every other log producer: an unauthenticated client
-			// must not be able to write control bytes or invalid UTF-8 into the option.
-			'ua'     => substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 200 ),
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			'url'    => sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
-		]
-	);
+	$entry = [
+		'ip'     => $ip,
+		'reason' => $reason,
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		// Sanitized like every other log producer: an unauthenticated client
+		// must not be able to write control bytes or invalid UTF-8 into the option.
+		'ua'     => substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 200 ),
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		'url'    => sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
+	];
+
+	if ( '' !== $country ) {
+		$entry['country'] = $country;
+	}
+
+	\LightweightPlugins\Firewall\Logger::log( $entry );
 }
 
 /**
