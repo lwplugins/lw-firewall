@@ -46,6 +46,11 @@ final class AdminDetector {
 	 * @return array<int, array<string, string>>
 	 */
 	public static function current_admins(): array {
+		/**
+		 * Kept defensive: a users_pre_query filter can return other values, whatever the stub's shape says.
+		 *
+		 * @var array<int, mixed> $users
+		 */
 		$users = get_users(
 			[
 				'role'   => self::ADMIN_ROLE,
