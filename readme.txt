@@ -2,9 +2,9 @@
 Contributors: developer
 Tags: firewall, rate-limit, bot-blocker, security, woocommerce
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.9.3
+Stable tag: 1.9.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,10 @@ For an account with a second factor, and for an account in a required role once 
 Yes. The settings are network-wide, because a sign-in is valid on every site of the network: a network administrator sets them in the main site's Two-Factor tab, and the other sites show them read-only. Network-activate the plugin so that every site asks for the second factor. The warning appears on the main site only: if the plugin is active just on other sites, the two-factor settings cannot be reached, so network-activate it.
 
 == Changelog ==
+
+= 1.9.4 =
+* Update: Tested up to WordPress 7.2.
+* Update: Development dependencies updated for open security advisories (build tooling only; the plugin code is unchanged).
 
 = 1.9.3 =
 * New: The log shows the visitor's country for geo-blocked requests (country name and ISO code under the IP); the log search also matches the country code. Older entries show as before. (#12)
